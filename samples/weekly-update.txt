@@ -1,0 +1,4 @@
+Weekly update
+
+Shipped the sharing flow.
+Next: version history.

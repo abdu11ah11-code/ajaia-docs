@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ajaia Docs</title>
+  <link rel="stylesheet" href="/static/vendor/quill.snow.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Login (mocked auth: seeded demo accounts) -->
+  <section id="login" class="login hidden">
+    <div class="login-card">
+      <h1>Ajaia Docs</h1>
+      <p class="muted">Demo sign-in. Pick a seeded account. Use two accounts (or two browsers) to test sharing.</p>
+      <div id="user-buttons" class="user-buttons"></div>
+    </div>
+  </section>
+
+  <!-- Main app -->
+  <section id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand">Ajaia Docs</div>
+      <div class="me"><span id="me-name"></span><button id="logout" class="link">Sign out</button></div>
+      <button id="new-doc" class="primary wide">+ New document</button>
+      <label class="upload wide">
+        <input id="import-file" type="file" accept=".txt,.md,.docx">
+        <span>⤒ Import file</span>
+      </label>
+      <p class="hint">Import creates a new document from a <b>.txt</b>, <b>.md</b> or <b>.docx</b> file (max 2 MB).</p>
+
+      <h3>Owned by me</h3>
+      <ul id="owned-list" class="doc-list"></ul>
+      <h3>Shared with me</h3>
+      <ul id="shared-list" class="doc-list"></ul>
+    </aside>
+
+    <main class="main">
+      <div id="empty" class="empty">
+        <h2>No document open</h2>
+        <p class="muted">Create a new document, import a file, or open one from the list.</p>
+      </div>
+
+      <div id="doc-view" class="doc-view hidden">
+        <header class="doc-header">
+          <input id="title" class="title" maxlength="200" aria-label="Document title">
+          <span id="role-badge" class="badge"></span>
+          <span id="save-status" class="save-status"></span>
+          <div class="spacer"></div>
+          <button id="share-btn" class="primary">Share</button>
+          <button id="delete-btn" class="danger">Delete</button>
+        </header>
+        <p id="owner-line" class="muted owner-line"></p>
+        <div id="toolbar">
+          <span class="ql-formats">
+            <select class="ql-header">
+              <option value="1">Heading 1</option>
+              <option value="2">Heading 2</option>
+              <option value="3">Heading 3</option>
+              <option selected>Normal</option>
+            </select>
+          </span>
+          <span class="ql-formats">
+            <button class="ql-bold" title="Bold (Ctrl+B)"></button>
+            <button class="ql-italic" title="Italic (Ctrl+I)"></button>
+            <button class="ql-underline" title="Underline (Ctrl+U)"></button>
+          </span>
+          <span class="ql-formats">
+            <button class="ql-list" value="ordered" title="Numbered list"></button>
+            <button class="ql-list" value="bullet" title="Bulleted list"></button>
+          </span>
+          <span class="ql-formats"><button class="ql-clean" title="Clear formatting"></button></span>
+        </div>
+        <div id="editor"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Share dialog -->
+  <dialog id="share-dialog">
+    <form id="share-form" method="dialog">
+      <h3>Share “<span id="share-title"></span>”</h3>
+      <div class="row">
+        <input id="share-email" type="email" list="user-emails" placeholder="Email, e.g. bob@example.com" required>
+        <datalist id="user-emails"></datalist>
+        <select id="share-role">
+          <option value="editor">Can edit</option>
+          <option value="viewer">Can view</option>
+        </select>
+        <button type="submit" class="primary">Share</button>
+      </div>
+      <p id="share-error" class="error"></p>
+      <h4>People with access</h4>
+      <ul id="share-list" class="share-list"></ul>
+      <div class="row end"><button type="button" id="share-close">Done</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/vendor/quill.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

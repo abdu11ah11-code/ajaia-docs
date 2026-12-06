@@ -1,0 +1,23 @@
+# One-click Render Blueprint: free web service + free Postgres.
+services:
+  - type: web
+    name: ajaia-docs
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ajaia-docs-db
+          property: connectionString
+databases:
+  - name: ajaia-docs-db
+    plan: free
+    databaseName: ajaia_docs
+    user: ajaia
