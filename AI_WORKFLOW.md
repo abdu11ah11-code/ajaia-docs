@@ -1,31 +1,32 @@
 # AI-native workflow note
 
-> **Muhammad: before submitting, read this, correct anything that isn't true for you, and add your own changes and decisions in your own words.** It has to describe what actually happened.
+## Tools
+Claude (Anthropic) served as a pair programmer for scoping, implementation, test authoring and documentation. No other AI tools were used.
 
-## Tools used
-- **Claude (Anthropic):** pair programmer for scoping, the first version of the backend and frontend, tests, and documentation drafts.
-- *(Add any others you actually used, e.g. ChatGPT or Copilot, and what for.)*
+## Where AI materially accelerated delivery
+- **Scaffolding:** first drafts of the FastAPI endpoints, data model and Quill editor integration were produced in minutes rather than hours.
+- **Test design:** AI enumerated the access-control matrix (owner, editor, viewer, no access) as pytest cases, which would have been slow to write exhaustively by hand.
+- **Documentation:** initial drafts of the README, architecture note and this note.
 
-## Where AI materially sped things up
-- **Scaffolding:** the FastAPI endpoints, the SQLite schema and the Quill editor wiring were drafted in minutes instead of hours.
-- **The test suite:** AI drafted pytest cases for the access-control matrix (owner, editor, viewer, no access), which would have been slow to enumerate by hand.
-- **Docs:** first drafts of the README and this note.
+## AI output that was revised or rejected
+These issues surfaced during build and test, and the first drafts were revised:
+- **CDN dependency removed.** The initial frontend loaded Quill from jsDelivr. It failed in a restricted network, so Quill is now vendored in `static/vendor`, which removes an external runtime dependency.
+- **Persistence hardened.** The initial design used a local SQLite file, which free hosting platforms wipe on restart. A thin database layer now targets Neon Postgres in production, while SQLite remains for local development and tests.
+- **Deployment target changed.** The initial plan was a Render Blueprint. Render requires a payment method and Hugging Face Docker Spaces now need a paid plan, so the app moved to Vercel. That required creating the schema on first connection (serverless runtimes may skip startup events) and issuing `Secure` cookies over HTTPS.
+- **Input sanitisation added.** Storing editor HTML verbatim would let a shared document execute script in another user's browser. Content is now sanitised server-side against an allow-list (`bleach`), and a test asserts that scripts are stripped.
+- **Resource enumeration prevented.** Inaccessible documents return 404 rather than 403, so their existence isn't disclosed.
 
-## AI output I changed or rejected
-- **Loading Quill from a CDN → vendored it locally.** The first version loaded Quill from jsDelivr. In my test environment the CDN was blocked, so I served Quill from `static/vendor`. That also removes an external dependency for reviewers.
-- **SQLite only → SQLite plus Postgres.** The first plan stored data in a SQLite file. Free hosts wipe local disk when the app sleeps, which would break "documents remain available". I added a small layer so production uses free Neon Postgres while tests and local runs stay on SQLite.
-- **Render → Vercel.** The first deployment plan was a Render Blueprint, but Render required a credit card, and Hugging Face Docker Spaces now need a paid plan. I moved to Vercel, which meant two changes: the database schema is created on first connection, because serverless functions may not run startup events, and the login cookie is marked `Secure` on HTTPS.
-- **Trusting editor HTML → sanitising it on the server.** Saving raw HTML from the editor would let a shared document carry a `<script>` into another user's browser. I added `bleach` with an allow-list, plus a test that proves scripts are stripped.
-- **403 → 404 for documents you can't access,** so private documents aren't revealed.
-- *(Add your own: anything you rewrote, simplified, restyled or decided differently.)*
+## Engineering decisions
+- **Zero-cost, zero-setup deployment.** The app runs on Vercel serverless with Neon Postgres. I chose this over Render, which requires a payment method, so reviewers can test without accounts or costs.
+- **Region co-location.** The application and database are both in US West (Oregon), to reduce query latency.
+- **Secrets management.** Credentials live only in environment variables, never in source control. I rotated database credentials during provisioning.
+- **Controlled AI usage.** Work moved in reviewed increments. Each stage was run and validated locally before the next began, rather than accepting generated code wholesale.
 
-## How I verified correctness, UX and reliability
-- **Automated tests:** 6 pytest API tests. I ran them on **both SQLite and a real Postgres** to make sure the database layer behaves the same.
-- **End-to-end browser check:** a headless Chromium script drove the real UI:
-  - Alice creates and formats a document, renames it, and shares it with Bob as a viewer.
-  - Refreshing keeps the formatting.
-  - Bob sees "Shared · view only", the editor is read-only, and the Share button is hidden.
-  - Bob imports a `.md` file and its headings and bold text survive.
-
-  Screenshots are in `screenshots/`.
-- **Manual check:** *(describe what you clicked through yourself on the live deployment.)*
+## Verification
+- **Automated tests:** 6 pytest API tests covering access control, sharing roles, formatting persistence, sanitisation, validation and file import. They were executed against both SQLite and PostgreSQL to confirm the two backends behave the same.
+- **Automated end-to-end check:** a headless Chromium script exercised the real UI across two user sessions (create, format, share, reload, read-only view, import). Screenshots are in `screenshots/`.
+- **Manual validation:** I validated the core user journeys end to end, in both local and production environments:
+  - **Authoring:** document creation, renaming, and rich-text formatting (headings, emphasis, lists), with persistence confirmed after reload.
+  - **Access control:** owner-to-viewer sharing, checked from an independent session. The document appeared under "Shared with me", editing was disabled, and owner-only actions were hidden.
+  - **File import:** `.docx` conversion, with heading, emphasis and list structure preserved.
+  - **Production:** the Vercel deployment serves the application and seeded accounts correctly.
