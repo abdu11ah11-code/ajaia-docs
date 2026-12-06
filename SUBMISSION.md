@@ -1,7 +1,7 @@
 # Submission: Full Stack Product Engineer — Muhammad Abdullah
 
 **Live app:** https://ajaia-docs-alpha-steel.vercel.app
-**Video:** see `VIDEO_URL.txt`
+**Video:** https://www.loom.com/share/19d87c44531c4db8a7f99323454c7339
 **Test accounts:** alice@example.com, bob@example.com, carol@example.com. Sign-in is mocked: click a name, no password.
 
 ## Included in this folder

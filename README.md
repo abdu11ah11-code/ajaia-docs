@@ -3,7 +3,7 @@
 A small full-stack document editor inspired by Google Docs: create, rename, edit with rich text, import files, and share documents with other users as **viewers** or **editors**.
 
 **Live app:** https://ajaia-docs-alpha-steel.vercel.app
-**Walkthrough video:** see `VIDEO_URL.txt`
+**Walkthrough video:** https://www.loom.com/share/19d87c44531c4db8a7f99323454c7339
 
 ## Test accounts (mocked sign-in, no passwords)
 
