@@ -2,7 +2,7 @@
 
 A small full-stack document editor inspired by Google Docs: create, rename, edit with rich text, import files, and share documents with other users as **viewers** or **editors**.
 
-**Live app:** `<PASTE YOUR RENDER URL HERE>`
+**Live app:** `<PASTE YOUR VERCEL URL HERE>`
 **Walkthrough video:** see `VIDEO_URL.txt`
 
 ## Test accounts (mocked sign-in, no passwords)
@@ -26,7 +26,7 @@ A small full-stack document editor inspired by Google Docs: create, rename, edit
   - **Editor:** can edit content, but can't rename, delete or re-share.
   - The owner can change a role or remove access at any time.
   - The sidebar separates **Owned by me** from **Shared with me**, showing the owner's name and your role.
-- **Persistence:** stored in Postgres in production (data survives restarts) and in SQLite locally. Formatting is stored as sanitised HTML.
+- **Persistence:** stored in Postgres (Neon) in production, so data survives restarts and in SQLite locally. Formatting is stored as sanitised HTML.
 - **Safety and validation:** the server enforces every permission check, not just the UI. Users get a 404 for documents they can't access, so private documents aren't revealed. HTML is sanitised against an allow-list, so a shared document can't run scripts in someone else's browser. Titles, sizes and file types are validated, with friendly error messages.
 
 ## Run locally
@@ -56,13 +56,18 @@ There are 6 API tests. They cover:
 - Markdown and Word import
 - rejection of unsupported files
 
-## Deploy (Render, free)
+## Deploy (free, no credit card)
 
-1. Push this folder to a GitHub repository.
-2. On render.com: **New → Blueprint**, then pick the repo. `render.yaml` creates a free web service and a free Postgres database, and wires them together.
-3. Open the URL Render gives you.
+The live app runs on **Vercel** (free Hobby plan), with a free **Neon** Postgres database.
 
-Note: on Render's free plan the app sleeps after about 15 minutes idle, so the first request can take about 50 seconds. The free Postgres database expires after 30 days.
+1. Create a free Postgres database on [neon.tech](https://neon.tech) and copy its connection string.
+2. On [vercel.com/new](https://vercel.com/new), import this GitHub repository. Vercel detects FastAPI; `pyproject.toml` points it at `app.main:app`.
+3. Before deploying, add two **Environment Variables**:
+   - `DATABASE_URL`: the Neon connection string
+   - `SESSION_SECRET`: any long random string
+4. Click **Deploy** and open the `*.vercel.app` URL.
+
+`render.yaml` is also included as an alternative Render Blueprint. Render asks for a card to verify accounts, which is why it isn't the primary path.
 
 ## Project structure
 

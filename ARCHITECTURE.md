@@ -23,7 +23,7 @@ Browser (plain JS + Quill 2)  ──fetch/JSON──►  FastAPI (app/main.py)  
 2. **Sharing that's enforced on the server.** Every endpoint goes through one `_access()` helper that returns the caller's role (owner, editor or viewer) or a 404. Viewer and editor roles, plus owner-only rename, delete and share, fit in the time and make the sharing logic meaningful rather than cosmetic. Returning 404 instead of 403 avoids revealing that private documents exist.
 3. **Safety, because sharing is involved.** Content is stored as HTML because it keeps headings, lists and inline styles without extra conversion. Since one user's HTML is shown in another user's browser, the server **sanitises** it against an allow-list of the tags the editor produces.
 4. **Import that's useful in the product.** Turning a `.txt`, `.md` or `.docx` into a new editable document is the most common real need: "bring my existing notes in". Markdown goes through `markdown` and Word through `mammoth`, both converting to HTML, so formatting carries over.
-5. **Deployability.** It's one service plus a free database. `render.yaml` sets both up in one click. Postgres was added because Render's free disk is wiped on restart, and documents must survive between reviewer visits.
+5. **Deployability.** It's one Vercel deployment (FastAPI as a single serverless function) plus a free Neon Postgres database, so reviewers pay nothing and need no account. Postgres was chosen over the container's SQLite file because free hosts wipe local disk on restart, and documents must survive between reviewer visits.
 
 ## Trade-offs and what I'd change at scale
 

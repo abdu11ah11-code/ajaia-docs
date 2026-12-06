@@ -1,6 +1,6 @@
 # Submission: Full Stack Product Engineer — Muhammad Abdullah
 
-**Live app:** `<PASTE YOUR RENDER URL HERE>`
+**Live app:** `<PASTE YOUR VERCEL URL HERE>`
 **Video:** see `VIDEO_URL.txt`
 **Test accounts:** alice@example.com, bob@example.com, carol@example.com. Sign-in is mocked: click a name, no password.
 
@@ -12,7 +12,7 @@
 | Architecture note | `ARCHITECTURE.md` |
 | AI workflow note | `AI_WORKFLOW.md` |
 | Walkthrough video link | `VIDEO_URL.txt` |
-| Deployment config | `render.yaml`, `requirements.txt` |
+| Deployment config | `pyproject.toml` (Vercel), `render.yaml` (alternative), `requirements.txt` |
 | Screenshots of the main flows | `screenshots/` |
 | Sample files for the import feature | `samples/` |
 

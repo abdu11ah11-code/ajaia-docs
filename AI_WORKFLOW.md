@@ -13,7 +13,8 @@
 
 ## AI output I changed or rejected
 - **Loading Quill from a CDN → vendored it locally.** The first version loaded Quill from jsDelivr. In my test environment the CDN was blocked, so I served Quill from `static/vendor`. That also removes an external dependency for reviewers.
-- **SQLite only → SQLite plus Postgres.** The first plan stored data in a SQLite file. On Render's free tier the disk is wiped when the app sleeps, which would break "documents remain available". I added a small layer so production uses free Postgres while tests and local runs stay on SQLite.
+- **SQLite only → SQLite plus Postgres.** The first plan stored data in a SQLite file. Free hosts wipe local disk when the app sleeps, which would break "documents remain available". I added a small layer so production uses free Neon Postgres while tests and local runs stay on SQLite.
+- **Render → Vercel.** The first deployment plan was a Render Blueprint, but Render required a credit card, and Hugging Face Docker Spaces now need a paid plan. I moved to Vercel, which meant two changes: the database schema is created on first connection, because serverless functions may not run startup events, and the login cookie is marked `Secure` on HTTPS.
 - **Trusting editor HTML → sanitising it on the server.** Saving raw HTML from the editor would let a shared document carry a `<script>` into another user's browser. I added `bleach` with an allow-list, plus a test that proves scripts are stripped.
 - **403 → 404 for documents you can't access,** so private documents aren't revealed.
 - *(Add your own: anything you rewrote, simplified, restyled or decided differently.)*

@@ -1,0 +1,16 @@
+[project]
+name = "ajaia-docs"
+version = "1.0.0"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi==0.165.2",
+    "uvicorn[standard]==0.54.0",
+    "python-multipart==0.0.32",
+    "mammoth==1.11.0",
+    "markdown==3.11",
+    "bleach==6.4.0",
+    "psycopg[binary]==3.3.9",
+]
+
+[tool.vercel]
+entrypoint = "app.main:app"
