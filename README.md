@@ -31,7 +31,7 @@ A small full-stack document editor inspired by Google Docs: create, rename, edit
 
 ## Run locally
 
-Requires Python 3.10+.
+Requires Python 3.12+.
 
 ```bash
 python -m venv .venv
