@@ -24,6 +24,11 @@ from .db import get_conn, init_db
 
 SECRET = os.environ.get("SESSION_SECRET", "dev-secret-change-me").encode()
 COOKIE = "session"
+# On HTTPS hosts (Vercel, or anything with COOKIE_SECURE=1) the cookie is
+# sent only over HTTPS (Secure, SameSite=None). Locally over plain HTTP
+# we keep the default SameSite=Lax.
+COOKIE_OPTS = ({"httponly": True, "samesite": "none", "secure": True}
+               if os.environ.get("COOKIE_SECURE") == "1" or os.environ.get("VERCEL") else {"httponly": True, "samesite": "lax"})
 MAX_TITLE = 200
 MAX_CONTENT_BYTES = 1_000_000  # 1 MB of HTML per document
 MAX_UPLOAD_BYTES = 2_000_000  # 2 MB per uploaded file
@@ -92,13 +97,13 @@ def login(body: LoginIn, response: Response) -> dict:
                            (body.email.strip().lower(),)).fetchone()
     if row is None:
         raise HTTPException(404, "Unknown user. Pick one of the demo accounts.")
-    response.set_cookie(COOKIE, _sign(row["id"]), httponly=True, samesite="lax", max_age=7 * 24 * 3600)
+    response.set_cookie(COOKIE, _sign(row["id"]), max_age=7 * 24 * 3600, **COOKIE_OPTS)
     return dict(row)
 
 
 @app.post("/api/logout")
 def logout(response: Response) -> dict:
-    response.delete_cookie(COOKIE)
+    response.delete_cookie(COOKIE, **COOKIE_OPTS)
     return {"ok": True}
 
 

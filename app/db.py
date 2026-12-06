@@ -80,8 +80,15 @@ class Conn:
         self.raw.close()
 
 
+_initialised = False
+
+
 @contextmanager
 def get_conn():
+    global _initialised
+    if not _initialised:
+        _initialised = True
+        init_db()
     conn = Conn()
     try:
         yield conn
